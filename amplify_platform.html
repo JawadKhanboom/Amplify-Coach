@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Amplify — Multi-Industry AI Cold Call Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --navy:#1a1a4e; --purple:#7c3aed; --gold:#f0b429;
+    --bg:#f7f6fc; --card:#fff; --ink:#1a1a2e; --muted:#5a5a78; --line:#eceaf6;
+    --dark-bg:#0a0a1a; --dark-navy:#0d0d2b; --dark-muted:#8080b0;
+  }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--ink); overflow-x:hidden; }
+  h1,h2,h3 { font-family:'Sora',sans-serif; }
+  
+  .hidden { display:none!important; }
+  
+  @keyframes fadeUp { from{opacity:0;transform:translateY(28px);} to{opacity:1;transform:translateY(0);} }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(240,180,41,.6);} 50%{box-shadow:0 0 0 7px rgba(240,180,41,0);} }
+  @keyframes blink { 0%,100%{opacity:.3;transform:translateY(0);}50%{opacity:1;transform:translateY(-4px);} }
+  
+  /* ===== INDUSTRY PICKER ===== */
+  #industryPicker { min-height:100vh; background:linear-gradient(135deg,#0a0a2e,#1a0a3e,#0a0a2e); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px 20px; }
+  .picker-title { text-align:center; margin-bottom:60px; max-width:600px; color:#fff; }
+  .picker-title h1 { fontFamily:'Sora'; font-size:48px; font-weight:800; margin-bottom:12px; background:linear-gradient(120deg,#a78bfa,#f0b429); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .picker-title p { font-size:20px; color:#9494c0; margin-bottom:8px; }
+  .picker-title p:last-child { font-size:15px; color:#7080a0; }
+  
+  .industry-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; max-width:900px; width:100%; }
+  .industry-card { padding:28px; border-radius:16px; border:1px solid rgba(255,255,255,.1); background:linear-gradient(160deg,rgba(124,58,237,.1),rgba(12,12,42,.3)); color:#fff; cursor:pointer; transition:transform .2s, border-color .2s, box-shadow .2s; text-align:center; text-decoration:none; }
+  .industry-card:hover { transform:translateY(-4px); border-color:rgba(124,58,237,.5); box-shadow:0 12px 30px rgba(124,58,237,.2); }
+  .industry-card .emoji { font-size:40px; margin-bottom:12px; display:block; }
+  .industry-card .name { font-family:'Sora'; font-size:18px; font-weight:700; margin-bottom:6px; }
+  .industry-card .desc { font-size:13px; color:#9494c0; }
+  
+  /* ===== LANDING PAGE ===== */
+  #landing { background:var(--bg); }
+  
+  nav { position:sticky; top:0; z-index:50; background:rgba(247,246,252,.85); backdrop-filter:blur(14px); border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; padding:16px 6vw; }
+  .nav-logo { display:flex; align-items:center; gap:10px; font-family:'Sora'; font-weight:800; font-size:20px; color:var(--navy); cursor:pointer; }
+  .nav-logo .mark { width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg,var(--purple),var(--gold)); display:grid; place-items:center; font-size:20px; }
+  .nav-logo span { background:linear-gradient(120deg,var(--purple),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .nav-links { display:flex; gap:12px; align-items:center; }
+  
+  .btn { font-family:'Sora'; font-weight:700; font-size:15px; border:none; cursor:pointer; border-radius:12px; padding:14px 28px; transition:transform .2s, box-shadow .2s; }
+  .btn:hover { transform:translateY(-3px); }
+  .btn-primary { background:linear-gradient(135deg,var(--purple),#9333ea); color:#fff; box-shadow:0 8px 24px rgba(124,58,237,.35); }
+  .btn-primary:hover { box-shadow:0 14px 34px rgba(124,58,237,.5); }
+  .btn-light { background:#fff; color:var(--navy); border:1.5px solid var(--line); }
+  .btn-light:hover { border-color:var(--purple); }
+  
+  .hero { text-align:center; padding:80px 6vw 60px; position:relative; }
+  .badge { display:inline-flex; align-items:center; gap:8px; padding:8px 18px; border-radius:30px; background:#fff; border:1px solid var(--line); box-shadow:0 4px 14px rgba(124,58,237,.08); font-size:13px; color:var(--purple); margin-bottom:30px; font-weight:600; animation:fadeUp .7s ease both; }
+  .badge .dot { width:8px; height:8px; border-radius:50%; background:var(--gold); animation:pulse 1.5s infinite; }
+  
+  .hero h1 { font-size:clamp(38px,6vw,60px); line-height:1.05; font-weight:800; max-width:900px; margin:0 auto 24px; color:var(--navy); animation:fadeUp .7s ease .15s both; }
+  .hero h1 .grad { background:linear-gradient(120deg,var(--purple),var(--gold)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .hero p { font-size:20px; color:var(--muted); max-width:600px; margin:0 auto 36px; line-height:1.6; animation:fadeUp .7s ease .3s both; }
+  
+  .hero-cta { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; animation:fadeUp .7s ease .45s both; }
+  
+  .trust { text-align:center; padding:40px 6vw; }
+  .trust p { font-size:13px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; margin-bottom:18px; }
+  .trust-row { display:flex; justify-content:center; gap:40px; flex-wrap:wrap; opacity:.6; font-family:'Sora'; font-weight:700; font-size:18px; color:var(--navy); }
+  
+  .section { padding:80px 6vw; }
+  .section-title { text-align:center; font-size:clamp(28px,4vw,42px); font-weight:800; color:var(--navy); margin-bottom:14px; }
+  .section-sub { text-align:center; color:var(--muted); font-size:18px; margin-bottom:56px; }
+  
+  .features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:22px; max-width:1100px; margin:0 auto; }
+  .feature { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:30px; transition:transform .25s, box-shadow .25s; cursor:pointer; }
+  .feature:hover { transform:translateY(-8px); box-shadow:0 20px 44px rgba(124,58,237,.14); }
+  .feature .ico { font-size:32px; margin-bottom:12px; }
+  .feature h3 { font-family:'Sora'; font-size:19px; margin-bottom:10px; color:var(--navy); }
+  .feature p { color:var(--muted); font-size:15px; line-height:1.6; }
+  
+  .pricing-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:22px; max-width:900px; margin:0 auto; }
+  .price-card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:36px 28px; position:relative; transition:transform .25s; }
+  .price-card:hover { transform:translateY(-8px); }
+  .price-card.featured { border:2px solid var(--purple); box-shadow:0 20px 50px rgba(124,58,237,.18); }
+  .price-tag { position:absolute; top:-13px; left:50%; transform:translateX(-50%); background:linear-gradient(135deg,var(--purple),var(--gold)); color:#fff; font-size:12px; font-weight:700; padding:5px 16px; border-radius:20px; font-family:'Sora'; }
+  .plan-name { font-family:'Sora'; font-size:17px; color:var(--purple); margin-bottom:8px; }
+  .plan-price { font-family:'Sora'; font-size:44px; font-weight:800; color:var(--navy); }
+  .plan-price span { font-size:16px; color:var(--muted); font-weight:400; }
+  .plan-list { list-style:none; margin:24px 0; }
+  .plan-list li { padding:9px 0; color:var(--muted); font-size:15px; display:flex; gap:10px; }
+  .plan-list li::before { content:'✓'; color:var(--purple); font-weight:700; }
+  .price-card .btn { width:100%; }
+  
+  .final-cta { text-align:center; padding:80px 6vw; margin:40px 6vw; border-radius:30px; background:linear-gradient(135deg,var(--navy),var(--purple)); color:#fff; }
+  .final-cta h2 { font-size:clamp(28px,4vw,44px); font-weight:800; margin-bottom:18px; }
+  .final-cta p { font-size:18px; margin-bottom:34px; opacity:.85; }
+  
+  footer { text-align:center; padding:50px; color:var(--muted); font-size:14px; }
+  
+  /* ===== CHAT ===== */
+  #chat { display:flex; flex-direction:column; height:100vh; background:var(--dark-bg); color:#fff; }
+  
+  .chat-header { padding:14px 20px; background:var(--dark-navy); border-bottom:2px solid var(--purple); display:flex; align-items:center; justify-content:space-between; }
+  .chat-header-left { display:flex; align-items:center; gap:12px; }
+  .back-btn { background:transparent; border:1px solid #3a3a6a; color:var(--dark-muted); border-radius:8px; padding:6px 12px; cursor:pointer; font-size:13px; }
+  .back-btn:hover { opacity:.8; }
+  .coach-title { font-family:'Sora'; font-weight:700; font-size:15px; color:#f0b429; }
+  .coach-subtitle { font-size:11px; color:var(--dark-muted); }
+  .chat-limit { font-size:12px; font-weight:600; }
+  
+  .chat-messages { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:14px; }
+  .message { display:flex; gap:8px; }
+  .message.user { justify-content:flex-end; }
+  .message.bot .avatar { width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,#1a1a6e,var(--purple)); display:grid; place-items:center; font-size:13px; flex-shrink:0; margin-top:2px; }
+  .bubble { max-width:75%; padding:12px 16px; border-radius:14px; font-size:14px; line-height:1.6; white-space:pre-wrap; }
+  .message.user .bubble { background:var(--navy); color:#fff; border-radius:18px 18px 4px 18px; border:1px solid var(--purple); margin-left:auto; }
+  .message.bot .bubble { background:#141430; color:#fff; border-radius:18px 18px 18px 4px; border:1px solid #2a2a5a; }
+  
+  .typing { display:flex; gap:5px; }
+  .typing span { width:7px; height:7px; border-radius:50%; background:#a78bfa; animation:blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay:.2s; }
+  .typing span:nth-child(3) { animation-delay:.4s; }
+  
+  .limit-reached { max-width:400px; padding:24px; border-radius:16px; background:linear-gradient(160deg,rgba(124,58,237,.2),rgba(240,180,41,.08)); border:1px solid var(--purple); text-align:center; }
+  .limit-reached .emoji { font-size:28px; margin-bottom:8px; }
+  .limit-reached .title { font-family:'Sora'; font-weight:700; font-size:17px; margin-bottom:8px; }
+  .limit-reached .desc { font-size:14px; color:var(--dark-muted); margin-bottom:18px; }
+  .limit-reached .btn { background:linear-gradient(135deg,var(--gold),#fcd34d); color:#3a2400; }
+  
+  .chat-chips { padding:8px 16px; display:flex; gap:8px; overflow-x:auto; border-top:1px solid #1a1a3a; }
+  .chip { padding:6px 12px; border-radius:20px; white-space:nowrap; border:1px solid #3a3a7a; background:var(--dark-navy); color:var(--dark-muted); cursor:pointer; font-size:12px; flex-shrink:0; }
+  .chip:hover { background:rgba(124,58,237,.15); }
+  
+  .chat-input { padding:12px 16px; border-top:1px solid #1a1a3a; background:var(--dark-bg); display:flex; gap:10px; align-items:center; }
+  .chat-input input { flex:1; padding:11px 16px; border-radius:24px; border:1px solid #3a3a6a; background:#141430; color:#fff; font-size:14px; outline:none; }
+  .chat-input input::placeholder { color:#7080a0; }
+  .chat-input input:disabled { opacity:.5; }
+  .send-btn { width:42px; height:42px; border-radius:50%; flex-shrink:0; border:none; cursor:pointer; font-size:17px; display:grid; place-items:center; color:#fff; transition:transform .2s; }
+  .send-btn:hover:not(:disabled) { transform:scale(1.05); }
+  .send-btn:disabled { opacity:.5; cursor:default; }
+  
+  @media (max-width:880px) {
+    .hero h1 { font-size:38px; }
+    .nav-links { gap:8px; }
+    .features-grid, .pricing-grid { grid-template-columns:1fr; }
+    .industry-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- INDUSTRY PICKER -->
+<div id="industryPicker">
+  <div class="picker-title">
+    <h1>Amplify</h1>
+    <p>AI Cold Call Coach for Your Industry</p>
+    <p>Pick your field. Get specialized scripts, objection handlers, and coaching AI.</p>
+  </div>
+  <div class="industry-grid" id="industryGrid"></div>
+  <div style="margin-top:50px; text-align:center; max-width:600px; color:#7080a0; font-size:13px; line-height:1.6;">
+    Each industry gets an AI coach trained on specific pain points, objections, and closing techniques. No generic chatbot — specialized for your field.
+  </div>
+</div>
+
+<!-- LANDING PAGE -->
+<div id="landing" class="hidden">
+  <nav>
+    <div class="nav-logo" onclick="showIndustryPicker()">
+      <div class="mark" id="navEmoji">🎯</div>
+      <span id="navIndustry">Amplify</span>
+    </div>
+    <div class="nav-links">
+      <button class="btn btn-light" onclick="showChat()">Log in</button>
+      <button class="btn btn-primary" onclick="showChat()">Start Free</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="badge">
+      <span class="dot"></span>
+      <span id="badgeText">AI Cold Call Coach</span>
+    </div>
+    <h1>Turn <span id="emojiInHero">🎯</span> cold calls into <span class="grad">booked appointments.</span></h1>
+    <p id="heroDesc">An AI sales coach built for your industry. Specialized scripts, objection handling, and lead intel.</p>
+    <div class="hero-cta">
+      <button class="btn btn-primary" onclick="showChat()">Start Free — 5 Calls →</button>
+      <button class="btn btn-light" onclick="showChat()">Try the Coach</button>
+    </div>
+  </section>
+
+  <section class="trust">
+    <p>Built for closers in</p>
+    <div class="trust-row">
+      <span>Auto Detailing</span><span>Real Estate</span><span>Dentistry</span><span>Fitness</span><span>Insurance</span><span>SaaS</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Everything a closer needs</h2>
+    <p class="section-sub" id="featureSub">Trained specifically for your industry — not a generic chatbot</p>
+    <div class="features-grid" id="featuresGrid"></div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Simple pricing</h2>
+    <p class="section-sub">Start free. Upgrade when you're closing more.</p>
+    <div class="pricing-grid" id="pricingGrid"></div>
+  </section>
+
+  <section class="final-cta">
+    <h2>Your next call could be your best one.</h2>
+    <p>Join the professionals booking more appointments with AI in their corner.</p>
+    <button class="btn btn-primary" style="font-size:18px; padding:18px 44px;" onclick="showChat()">Start Free Today →</button>
+  </section>
+
+  <footer>© 2026 Amplify · Multi-industry cold call coaching 🎯</footer>
+</div>
+
+<!-- CHAT -->
+<div id="chat" class="hidden">
+  <div class="chat-header">
+    <div class="chat-header-left">
+      <button class="back-btn" onclick="showLanding()">← Back</button>
+      <div>
+        <div class="coach-title" id="chatTitle">🎯 Coach</div>
+        <div class="coach-subtitle">AI Cold Call Coach</div>
+      </div>
+    </div>
+    <div class="chat-limit" id="chatLimit">5 free left</div>
+  </div>
+
+  <div class="chat-messages" id="chatMessages"></div>
+
+  <div class="chat-chips" id="chipsContainer"></div>
+
+  <div class="chat-input">
+    <input type="text" id="chatInput" placeholder="Ask me anything..." onkeydown="handleKeyPress(event)">
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()" style="background:#7c3aed;">➤</button>
+  </div>
+</div>
+
+<script>
+const INDUSTRIES = {
+  detailing: { name: "Auto Detailing", emoji: "🚗", desc: "Cold calling ceramic coating & detailing shops", prompt: "You are an elite cold call coach for auto detailing and ceramic coating businesses. Help with: scripts for detailing shops, objection handling, gatekeeper strategies, voicemail scripts, closing techniques (offer two time slots), business intel on detailing shops, and mindset coaching. Keep responses practical and actionable." },
+  realestate: { name: "Real Estate", emoji: "🏠", desc: "Cold calling property owners & real estate agents", prompt: "You are an elite cold call coach for real estate professionals. Help with: scripts for property owners, real estate agents, investor calls, objection handling (not interested, bad timing, already listed), gatekeeper strategies, voicemail scripts, closing techniques (offer two appointment times), market intel research, and mindset coaching. Keep responses practical and actionable." },
+  dentistry: { name: "Dentistry", emoji: "🦷", desc: "Cold calling for dental practices & orthodontia", prompt: "You are an elite cold call coach for dental practice sales. Help with: scripts for dental patients, practice owners, orthodontia leads, objection handling (fear of dentists, cost concerns, already have provider), appointment booking scripts, voicemail scripts, closing techniques (offer two appointment times), patient intel, and mindset coaching. Keep responses practical and actionable." },
+  fitness: { name: "Fitness & Gyms", emoji: "💪", desc: "Cold calling personal training & gym memberships", prompt: "You are an elite cold call coach for fitness industry. Help with: scripts for gym prospects, personal training calls, membership sales, objection handling (no time, no budget, already have membership), gatekeeper strategies, voicemail scripts, closing techniques (offer trial class + membership), lead intel, and mindset coaching. Keep responses practical and actionable." },
+  insurance: { name: "Insurance Sales", emoji: "🛡️", desc: "Cold calling for insurance products & policies", prompt: "You are an elite cold call coach for insurance sales. Help with: scripts for prospects, B2B insurance calls, objection handling (already have coverage, too expensive, not interested), compliance-aware voicemail scripts, closing techniques (offer product demo + quote), lead research, and mindset coaching. Keep responses practical and actionable." },
+  saas: { name: "SaaS / Software", emoji: "💻", desc: "Cold calling enterprise & SMB software sales", prompt: "You are an elite cold call coach for SaaS sales. Help with: scripts for decision makers, pain-point discovery, objection handling (already using competitor, budget freeze, no urgency), gatekeeper scripts, voicemail scripts, demo request closes (offer two time slots), company research, and mindset coaching. Keep responses practical and actionable." }
+};
+
+let selectedIndustry = null;
+let messageCount = 0;
+const FREE_LIMIT = 5;
+
+const features = [
+  { i: "📞", t: "Industry-Specific Scripts", d: "Opening lines, objection handlers, and closes tailored for your field." },
+  { i: "🌐", t: "Lead Intelligence", d: "Research prospects and find the right angle for your industry." },
+  { i: "🛡️", t: "Objection Crusher", d: "Perfect comebacks for every \"no\" your industry hears." },
+  { i: "📎", t: "Upload & Analyze", d: "Drop in a competitor script or flyer and get instant breakdowns." },
+  { i: "🧠", t: "Remembers You", d: "Your scripts, your style, your wins — saved across all sessions." },
+  { i: "🔥", t: "Mindset Coaching", d: "Pre-call pep talks to keep you confident and sharp." }
+];
+
+function renderIndustries() {
+  const grid = document.getElementById('industryGrid');
+  grid.innerHTML = Object.entries(INDUSTRIES).map(([key, ind]) => `
+    <a class="industry-card" onclick="selectIndustry('${key}')" href="javascript:void(0)">
+      <span class="emoji">${ind.emoji}</span>
+      <div class="name">${ind.name}</div>
+      <div class="desc">${ind.desc}</div>
+    </a>
+  `).join('');
+}
+
+function selectIndustry(key) {
+  selectedIndustry = key;
+  const ind = INDUSTRIES[key];
+  document.getElementById('navEmoji').textContent = ind.emoji;
+  document.getElementById('navIndustry').textContent = 'Amplify';
+  document.getElementById('badgeText').textContent = `AI Cold Call Coach for ${ind.name}`;
+  document.getElementById('emojiInHero').textContent = ind.emoji;
+  document.getElementById('heroDesc').textContent = `An AI sales coach built for ${ind.name}. Specialized scripts, objection handling, and lead intel — exactly what you need to close more deals.`;
+  document.getElementById('featureSub').textContent = `Trained specifically on ${ind.name} sales — not a generic chatbot`;
+  
+  renderFeatures();
+  renderPricing();
+  showLanding();
+}
+
+function renderFeatures() {
+  const grid = document.getElementById('featuresGrid');
+  grid.innerHTML = features.map(f => `
+    <div class="feature">
+      <div class="ico">${f.i}</div>
+      <h3>${f.t}</h3>
+      <p>${f.d}</p>
+    </div>
+  `).join('');
+}
+
+function renderPricing() {
+  const grid = document.getElementById('pricingGrid');
+  const plans = [
+    { name: "Starter", price: "$0", per: "/forever", feats: ["5 messages a day", "Basic scripts", "Objection handling"], featured: false, btn: "btn-light", label: "Start Free" },
+    { name: "Pro", price: "$29", per: "/month", feats: ["Unlimited coaching", "Lead intel", "File uploads", "Memory", "Priority"], featured: true, btn: "btn-primary", label: "Go Pro →" },
+    { name: "Team", price: "$99", per: "/month", feats: ["Everything in Pro", "Up to 5 users", "Team dashboard", "Custom scripts"], featured: false, btn: "btn-light", label: "Contact Sales" }
+  ];
+  grid.innerHTML = plans.map(p => `
+    <div class="price-card ${p.featured ? 'featured' : ''}">
+      ${p.featured ? '<div class="price-tag">MOST POPULAR</div>' : ''}
+      <div class="plan-name">${p.name}</div>
+      <div class="plan-price">${p.price}<span>${p.per}</span></div>
+      <ul class="plan-list">
+        ${p.feats.map(f => `<li>${f}</li>`).join('')}
+      </ul>
+      <button class="btn ${p.btn}" style="width:100%;" onclick="showChat()">${p.label}</button>
+    </div>
+  `).join('');
+}
+
+function showLanding() {
+  if (!selectedIndustry) return showIndustryPicker();
+  document.getElementById('industryPicker').classList.add('hidden');
+  document.getElementById('landing').classList.remove('hidden');
+  document.getElementById('chat').classList.add('hidden');
+}
+
+function showChat() {
+  if (!selectedIndustry) return showIndustryPicker();
+  messageCount = 0;
+  document.getElementById('industryPicker').classList.add('hidden');
+  document.getElementById('landing').classList.add('hidden');
+  document.getElementById('chat').classList.remove('hidden');
+  initChat();
+}
+
+function showIndustryPicker() {
+  document.getElementById('industryPicker').classList.remove('hidden');
+  document.getElementById('landing').classList.add('hidden');
+  document.getElementById('chat').classList.add('hidden');
+}
+
+function initChat() {
+  const ind = INDUSTRIES[selectedIndustry];
+  document.getElementById('chatTitle').textContent = `${ind.emoji} ${ind.name} Coach`;
+  document.getElementById('chatMessages').innerHTML = `
+    <div class="message bot">
+      <div class="avatar">🎯</div>
+      <div class="bubble">${ind.emoji} ${ind.name} Coach ready. Ask me for a script, objection help, or lead intel.</div>
+    </div>
+  `;
+  
+  const chips = ["Give me an opening script", "How to handle objections", "Research a lead for me", "Voicemail script", "Closing technique"];
+  document.getElementById('chipsContainer').innerHTML = chips.map(c => `
+    <button class="chip" onclick="setInput('${c}')">${c}</button>
+  `).join('');
+  
+  updateLimit();
+}
+
+function setInput(text) {
+  document.getElementById('chatInput').value = text;
+  document.getElementById('chatInput').focus();
+}
+
+function updateLimit() {
+  const remaining = FREE_LIMIT - messageCount;
+  const limitEl = document.getElementById('chatLimit');
+  if (remaining > 0) {
+    limitEl.textContent = `${remaining} free left`;
+    limitEl.style.color = '#8080b0';
+  } else {
+    limitEl.textContent = 'Free limit reached';
+    limitEl.style.color = '#f0b429';
+    showLimitReached();
+  }
+}
+
+function handleKeyPress(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text || messageCount >= FREE_LIMIT) return;
+  
+  const messages = document.getElementById('chatMessages');
+  messages.innerHTML += `
+    <div class="message user">
+      <div class="bubble">${text}</div>
+    </div>
+  `;
+  input.value = '';
+  messageCount++;
+  updateLimit();
+  
+  messages.innerHTML += `
+    <div class="message bot">
+      <div class="avatar">🎯</div>
+      <div class="bubble" style="display:flex; gap:5px; align-items:center;">
+        <span style="width:7px;height:7px;border-radius:50%;background:#a78bfa;animation:blink 1.2s infinite;"></span>
+        <span style="width:7px;height:7px;border-radius:50%;background:#a78bfa;animation:blink 1.2s .2s infinite;"></span>
+        <span style="width:7px;height:7px;border-radius:50%;background:#a78bfa;animation:blink 1.2s .4s infinite;"></span>
+      </div>
+    </div>
+  `;
+  messages.scrollTop = messages.scrollHeight;
+  
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: INDUSTRIES[selectedIndustry].prompt,
+        messages: [{ role: 'user', content: text }]
+      })
+    });
+    const data = await res.json();
+    const reply = (data.content || []).map(i => i.type === 'text' ? i.text : '').filter(Boolean).join('\n') || 'Sorry, try again.';
+    messages.lastChild.querySelector('.bubble').textContent = reply;
+  } catch (e) {
+    messages.lastChild.querySelector('.bubble').textContent = 'Connection error.';
+  }
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function showLimitReached() {
+  const messages = document.getElementById('chatMessages');
+  const existing = messages.querySelector('.limit-reached');
+  if (existing) return;
+  
+  messages.innerHTML += `
+    <div class="limit-reached">
+      <div class="emoji">🔓</div>
+      <div class="title">Free limit reached</div>
+      <div class="desc">Upgrade to Pro for unlimited coaching, lead intel, and memory.</div>
+      <button class="btn btn-primary" style="width:100%;">Go Pro — $29/mo →</button>
+    </div>
+  `;
+  
+  document.getElementById('chatInput').disabled = true;
+  document.getElementById('sendBtn').disabled = true;
+  document.getElementById('chipsContainer').style.opacity = '0.5';
+  document.getElementById('chipsContainer').style.pointerEvents = 'none';
+}
+
+// Init
+renderIndustries();
+</script>
+
+</body>
+</html>
